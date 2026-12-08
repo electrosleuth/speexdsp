@@ -457,7 +457,7 @@ void spx_ifft_float(void *table, float *in, float *out)
    spx_word16_t _in[N];
    spx_word16_t _out[N];
 #else
-   spx_word16_t _in[MAX_FFT_SIZE];
+   spx_word16_t _in[MAX_FFT_SIZE] = {0};
    spx_word16_t _out[MAX_FFT_SIZE];
 #endif
    for (i=0;i<N;i++)
