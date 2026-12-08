@@ -131,7 +131,11 @@ void filterbank_destroy(FilterBank *bank)
    speex_free(bank);
 }
 
+#if CONFIG_IDF_TARGET_ESP32
+void IRAM_ATTR filterbank_compute_bank32(FilterBank *bank, spx_word32_t *ps, spx_word32_t *mel)
+#else
 void filterbank_compute_bank32(FilterBank *bank, spx_word32_t *ps, spx_word32_t *mel)
+#endif
 {
    int i;
    for (i=0;i<bank->nb_banks;i++)
@@ -153,7 +157,11 @@ void filterbank_compute_bank32(FilterBank *bank, spx_word32_t *ps, spx_word32_t 
 #endif
 }
 
+#if CONFIG_IDF_TARGET_ESP32
+void IRAM_ATTR filterbank_compute_psd16(FilterBank *bank, spx_word16_t *mel, spx_word16_t *ps)
+#else
 void filterbank_compute_psd16(FilterBank *bank, spx_word16_t *mel, spx_word16_t *ps)
+#endif
 {
    int i;
    for (i=0;i<bank->len;i++)

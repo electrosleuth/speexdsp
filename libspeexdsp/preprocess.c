@@ -719,7 +719,11 @@ EXPORT int speex_preprocess(SpeexPreprocessState *st, spx_int16_t *x, spx_int32_
    return speex_preprocess_run(st, x);
 }
 
+#if CONFIG_IDF_TARGET_ESP32
+EXPORT int IRAM_ATTR speex_preprocess_run(SpeexPreprocessState *st, spx_int16_t *x)
+#else
 EXPORT int speex_preprocess_run(SpeexPreprocessState *st, spx_int16_t *x)
+#endif
 {
    int i;
    int M;

@@ -37,7 +37,7 @@
 #include "arch.h"
 #include "os_support.h"
 
-static void drfti1(int n, float *wa, int *ifac){
+static void IRAM_ATTR drfti1(int n, float *wa, int *ifac){
   static int ntryh[4] = { 4,2,3,5 };
   static float tpi = 6.28318530717958648f;
   float arg,argh,argld,fi;
@@ -107,13 +107,13 @@ static void drfti1(int n, float *wa, int *ifac){
   }
 }
 
-static void fdrffti(int n, float *wsave, int *ifac){
+static void IRAM_ATTR fdrffti(int n, float *wsave, int *ifac){
 
   if (n == 1) return;
   drfti1(n, wsave+n, ifac);
 }
 
-static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
+static void IRAM_ATTR dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
   int i,k;
   float ti2,tr2;
   int t0,t1,t2,t3,t4,t5,t6;
@@ -168,7 +168,7 @@ static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
   }
 }
 
-static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
+static void IRAM_ATTR dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
 	    float *wa2,float *wa3){
   static float hsqt2 = .70710678118654752f;
   int i,k,t0,t1,t2,t3,t4,t5,t6;
@@ -270,7 +270,7 @@ static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-static void dradfg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
+static void IRAM_ATTR dradfg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
                           float *c2,float *ch,float *ch2,float *wa){
 
   static float tpi=6.283185307179586f;
@@ -572,7 +572,7 @@ L119:
   }
 }
 
-static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
+static void IRAM_ATTR drftf1(int n,float *c,float *ch,float *wa,int *ifac){
   int i,k1,l1,l2;
   int na,kh,nf;
   int ip,iw,ido,idl1,ix2,ix3;
@@ -633,7 +633,7 @@ static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
   for(i=0;i<n;i++)c[i]=ch[i];
 }
 
-static void dradb2(int ido,int l1,float *cc,float *ch,float *wa1){
+static void IRAM_ATTR dradb2(int ido,int l1,float *cc,float *ch,float *wa1){
   int i,k,t0,t1,t2,t3,t4,t5,t6;
   float ti2,tr2;
 
@@ -685,7 +685,7 @@ L105:
   }
 }
 
-static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
+static void IRAM_ATTR dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
                           float *wa2){
   static float taur = -.5f;
   static float taui = .8660254037844386f;
@@ -748,7 +748,7 @@ static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
+static void IRAM_ATTR dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
 			  float *wa2,float *wa3){
   static float sqrt2=1.414213562373095f;
   int i,k,t0,t1,t2,t3,t4,t5,t6,t7,t8;
@@ -839,7 +839,7 @@ static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
+static void IRAM_ATTR dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
             float *c2,float *ch,float *ch2,float *wa){
   static float tpi=6.283185307179586f;
   int idij,ipph,i,j,k,l,ik,is,t0,t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,
@@ -1153,7 +1153,7 @@ L132:
   }
 }
 
-static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
+static void IRAM_ATTR drftb1(int n, float *c, float *ch, float *wa, int *ifac){
   int i,k1,l1,l2;
   int na;
   int nf,ip,iw,ix2,ix3,ido,idl1;
@@ -1231,12 +1231,12 @@ static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
   for(i=0;i<n;i++)c[i]=ch[i];
 }
 
-void spx_drft_forward(struct drft_lookup *l,float *data){
+void IRAM_ATTR spx_drft_forward(struct drft_lookup *l,float *data){
   if(l->n==1)return;
   drftf1(l->n,data,l->trigcache,l->trigcache+l->n,l->splitcache);
 }
 
-void spx_drft_backward(struct drft_lookup *l,float *data){
+void IRAM_ATTR spx_drft_backward(struct drft_lookup *l,float *data){
   if (l->n==1)return;
   drftb1(l->n,data,l->trigcache,l->trigcache+l->n,l->splitcache);
 }

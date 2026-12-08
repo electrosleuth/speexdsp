@@ -108,11 +108,13 @@ static const spx_float_t VAR_BACKTRACK = {16384, -12};
 static const spx_float_t MIN_LEAK = .005f;
 
 /* Constants for the two-path filter */
+#ifdef TWO_PATH
 static const spx_float_t VAR1_SMOOTH = .36f;
 static const spx_float_t VAR2_SMOOTH = .7225f;
 static const spx_float_t VAR1_UPDATE = .5f;
 static const spx_float_t VAR2_UPDATE = .25f;
 static const spx_float_t VAR_BACKTRACK = 4.f;
+#endif
 #define TOP16(x) (x)
 #endif
 
@@ -184,7 +186,11 @@ struct SpeexEchoState_ {
    int play_buf_started;
 };
 
+#if CONFIG_IDF_TARGET_ESP32
+static inline void IRAM_ATTR filter_dc_notch16(const spx_int16_t *in, spx_word16_t radius, spx_word16_t *out, int len, spx_mem_t *mem, int stride)
+#else
 static inline void filter_dc_notch16(const spx_int16_t *in, spx_word16_t radius, spx_word16_t *out, int len, spx_mem_t *mem, int stride)
+#endif
 {
    int i;
    spx_word16_t den2;
@@ -209,7 +215,11 @@ static inline void filter_dc_notch16(const spx_int16_t *in, spx_word16_t radius,
 }
 
 /* This inner product is slightly different from the codec version because of fixed-point */
+#if CONFIG_IDF_TARGET_ESP32
+static inline spx_word32_t IRAM_ATTR mdf_inner_prod(const spx_word16_t *x, const spx_word16_t *y, int len)
+#else
 static inline spx_word32_t mdf_inner_prod(const spx_word16_t *x, const spx_word16_t *y, int len)
+#endif
 {
    spx_word32_t sum=0;
    len >>= 1;
@@ -225,7 +235,11 @@ static inline spx_word32_t mdf_inner_prod(const spx_word16_t *x, const spx_word1
 }
 
 /** Compute power spectrum of a half-complex (packed) vector */
+#if CONFIG_IDF_TARGET_ESP32
+static inline void IRAM_ATTR power_spectrum(const spx_word16_t *X, spx_word32_t *ps, int N)
+#else
 static inline void power_spectrum(const spx_word16_t *X, spx_word32_t *ps, int N)
+#endif
 {
    int i, j;
    ps[0]=MULT16_16(X[0],X[0]);
@@ -237,7 +251,11 @@ static inline void power_spectrum(const spx_word16_t *X, spx_word32_t *ps, int N
 }
 
 /** Compute power spectrum of a half-complex (packed) vector and accumulate */
+#if CONFIG_IDF_TARGET_ESP32
+static inline void IRAM_ATTR power_spectrum_accum(const spx_word16_t *X, spx_word32_t *ps, int N)
+#else
 static inline void power_spectrum_accum(const spx_word16_t *X, spx_word32_t *ps, int N)
+#endif
 {
    int i, j;
    ps[0]+=MULT16_16(X[0],X[0]);
@@ -868,9 +886,9 @@ EXPORT void speex_echo_cancellation(SpeexEchoState *st, const spx_int16_t *in, c
    for (i=0;i<=st->frame_size;i++)
       st->Rf[i] = st->Yf[i] = st->Xf[i] = 0;
 
-   Dbf = 0;
    See = 0;
 #ifdef TWO_PATH
+   Dbf = 0;
    /* Difference in response, this is used to estimate the variance of our residual power estimate */
    for (chan = 0; chan < C; chan++)
    {
