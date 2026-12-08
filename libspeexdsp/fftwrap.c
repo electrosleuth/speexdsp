@@ -351,6 +351,51 @@ void spx_ifft(void *table, spx_word16_t *in, spx_word16_t *out)
    kiss_fftri2(t->backward, in, out);
 }
 
+#elif defined(USE_ESP32_DSP_FFT)
+
+#include "esp_dsp.h"
+
+struct esp_config {
+   int N;
+   spx_word16_t* scratch;
+};
+
+void *spx_fft_init(int size)
+{
+   struct esp_config *table;
+   table = (struct esp_config*)speex_alloc(sizeof(struct esp_config));
+   esp_err_t ret = dsps_fft2r_init_fc32(NULL, size);
+   // table->scratch = (spx_word16_t*)speex_alloc(size * sizeof(spx_word16_t));
+   // table->forward = kiss_fftr_alloc(size,0,NULL,NULL);
+   // table->backward = kiss_fftr_alloc(size,1,NULL,NULL);
+   table->N = size;
+   return table;
+}
+
+void spx_fft_destroy(void *table)
+{
+}
+
+void spx_fft(void *table, spx_word16_t *in, spx_word16_t *out)
+{
+   struct esp_config *t = (struct esp_config *)table;
+
+   memcpy(out, in, 2 * t->N * sizeof(spx_word16_t));
+   dsps_fft2r_fc32_ae32(out, t->N);
+   dsps_bit_rev_fc32(out, t->N);
+}
+
+void spx_ifft(void *table, spx_word16_t *in, spx_word16_t *out)
+{
+   struct esp_config *t = (struct esp_config *)table;
+   float scale = 1./t->N;
+
+   memcpy(out, in, 2 * t->N * sizeof(spx_word16_t));
+   dsps_fft2r_fc32_ae32(out, t->N);
+   dsps_bit_rev_fc32(out, t->N);
+
+   dsps_mulc_f32(out, out, 2 * t->N, scale, 1, 1);
+}
 
 #else
 
